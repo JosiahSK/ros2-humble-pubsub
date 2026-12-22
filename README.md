@@ -31,6 +31,7 @@ Follow the lessons in order from start to finish:
 6. [Lesson 6: Run and Inspect Live Topics](docs/06_run_and_inspect.md) — Run both nodes across two terminals and inspect them with `ros2 topic` tools and `rqt_graph`.
 7. [Lesson 7: Start Both Nodes with a Launch File](docs/07_launch_file.md) — Write and install `pubsub.launch.py` to start both nodes together.
 8. [Lesson 8: Hands-On Exercises and Solutions](docs/08_exercises.md) — Change the publish rate, topic name, and message type, with full solutions.
+9. [Lesson 9: Isolate Nodes with `ROS_DOMAIN_ID`](docs/09_domain_id.md) — Separate teams on a shared network using `ROS_DOMAIN_ID` and `ROS_LOCALHOST_ONLY`.
 - [Troubleshooting Guide](docs/troubleshooting.md) — Common errors and exact fixes if you get stuck at any step.
 
 ## Repository Layout

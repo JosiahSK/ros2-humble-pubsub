@@ -450,4 +450,4 @@ Confirm `ros2 topic info /greetings` reports `Type: std_msgs/msg/Int32` and `ros
 
 If you want your package to match the end of Lesson 7 again, restore `publisher_node.py` from [Lesson 4](04_publisher.md) and `subscriber_node.py` from [Lesson 5](05_subscriber.md), then run `colcon build --packages-select pubsub_tutorial`.
 
-**Reference:** [Troubleshooting Guide](troubleshooting.md)
+**Next:** [Lesson 9: Isolate Nodes with `ROS_DOMAIN_ID`](09_domain_id.md) · **Reference:** [Troubleshooting Guide](troubleshooting.md)

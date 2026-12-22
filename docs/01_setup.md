@@ -217,7 +217,7 @@ usage: colcon [-h] [--log-base LOG_BASE] [--log-level LOG_LEVEL]
 | :--- | :--- | :--- |
 | `ros2: command not found` | `/opt/ros/humble/setup.bash` was not sourced in this terminal. | Run `source /opt/ros/humble/setup.bash`, or add it to `~/.bashrc` and open a new terminal. |
 | `E: Unable to locate package ros-humble-desktop` | Universe repo or ROS 2 APT source list was not added, or `apt update` was skipped. | Re-run Steps 2, 3, and `sudo apt update` in Step 4. Confirm you are on Ubuntu 22.04 (`jammy`). |
-| `talker` runs, but `listener` prints nothing | Terminals have different `ROS_DOMAIN_ID` values, or firewall blocks local discovery. | Check `echo "$ROS_DOMAIN_ID"` in both terminals (both should be empty or match). |
+| `talker` runs, but `listener` prints nothing | Terminals have different `ROS_DOMAIN_ID` values, or firewall blocks local discovery. | Check `echo "$ROS_DOMAIN_ID"` in both terminals (both should be empty or match). See [Lesson 9: Isolate Nodes with `ROS_DOMAIN_ID`](09_domain_id.md). |
 | Non-UTF-8 locale or encoding errors | Terminal locale is `POSIX` or `C` instead of `UTF-8`. | Re-run Step 1 and verify `locale` prints `UTF-8`. |
 
 ---
