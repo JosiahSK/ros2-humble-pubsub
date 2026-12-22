@@ -16,6 +16,13 @@ Key terms used in this lesson:
 - **`exec_depend`:** Tag in `package.xml` for packages required at runtime when executing or launching nodes.
 - **`output='screen'` and `emulate_tty=True`:** Launch options that print flushed, formatted node logs directly to your terminal.
 
+```mermaid
+flowchart LR
+    LF["pubsub.launch.py"] -->|"starts"| PUB["/publisher_node"]
+    LF -->|"starts"| SUB["/subscriber_node"]
+    PUB -->|"std_msgs/msg/String on /greetings"| SUB
+```
+
 ---
 
 ## Steps

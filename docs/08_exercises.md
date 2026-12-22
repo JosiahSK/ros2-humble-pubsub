@@ -366,6 +366,8 @@ source install/setup.bash
 ros2 launch pubsub_tutorial pubsub.launch.py
 ```
 
+![Terminal 1 running Exercise 3 with Int32 messages showing integer Publishing and I heard output](images/exercises_int32.png)
+
 Verify in **Terminal 2** (folder: `~/ros2-humble-pubsub/ros2_ws`, sourced: `/opt/ros/humble/setup.bash` and `install/setup.bash`):
 
 ```bash

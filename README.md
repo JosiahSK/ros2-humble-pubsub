@@ -71,6 +71,8 @@ ros2-humble-pubsub/
 │   ├── troubleshooting.md
 │   └── images/
 │       ├── colcon_build.png
+│       ├── domain_isolation.png
+│       ├── exercises_int32.png
 │       ├── launch_output.png
 │       ├── pubsub_side_by_side.png
 │       ├── rqt_graph.png
