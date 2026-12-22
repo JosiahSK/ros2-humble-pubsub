@@ -1,24 +1,27 @@
 # Lesson 6: Run and Inspect Live Topics
 
-**Goal:** Run both nodes in separate terminals and inspect live ROS 2 communication using `ros2 node`, `ros2 topic`, and `rqt_graph`.
+## Goal
 
-**Prerequisite:** [Lesson 5: Write the Subscriber Node](05_subscriber.md)
+Run both nodes in separate terminals and inspect live ROS 2 communication using `ros2 node`, `ros2 topic`, and `rqt_graph`.
 
-*(This lesson creates or edits no files.)*
+## Before You Start
+
+- Complete [Lesson 5: Write the Subscriber Node](05_subscriber.md).
+- This lesson creates or edits no files.
+
+Key terms used in this lesson:
+
+- **Introspection:** Inspecting running nodes, topics, and rates from the terminal without editing code.
+- **QoS (Quality of Service):** Rules controlling message delivery (such as `RELIABLE` vs `BEST_EFFORT` and `VOLATILE` history).
+- **`rqt_graph`:** A graphical ROS 2 tool that draws running nodes and connecting topics.
 
 ---
 
-## Key Terms
+## Steps
 
-- **Introspection:** Inspecting running nodes, topics, and message rates from the command line without editing code.
-- **QoS (Quality of Service):** Rules that control how ROS 2 delivers messages (such as `RELIABLE` vs `BEST_EFFORT` delivery and `VOLATILE` history).
-- **`rqt_graph`:** A graphical ROS 2 tool that draws running nodes and the topics connecting them.
+### 1. Start Both Nodes in Separate Terminals
 
----
-
-## Step 1: Start Both Nodes in Separate Terminals
-
-**Terminal 1** (folder: `~/ros2-humble-pubsub/ros2_ws`, sourced: `/opt/ros/humble/setup.bash` and `install/setup.bash`):
+Start the publisher in **Terminal 1** (folder: `~/ros2-humble-pubsub/ros2_ws`, sourced: `/opt/ros/humble/setup.bash` and `install/setup.bash`):
 
 ```bash
 cd ~/ros2-humble-pubsub/ros2_ws
@@ -27,7 +30,7 @@ source install/setup.bash
 ros2 run pubsub_tutorial publisher_node
 ```
 
-**Terminal 2** (folder: `~/ros2-humble-pubsub/ros2_ws`, sourced: `/opt/ros/humble/setup.bash` and `install/setup.bash`):
+Start the subscriber in **Terminal 2** (folder: `~/ros2-humble-pubsub/ros2_ws`, sourced: `/opt/ros/humble/setup.bash` and `install/setup.bash`):
 
 ```bash
 cd ~/ros2-humble-pubsub/ros2_ws
@@ -36,11 +39,7 @@ source install/setup.bash
 ros2 run pubsub_tutorial subscriber_node
 ```
 
-Leave both nodes running while you run all inspection commands in **Terminal 3**.
-
----
-
-## Step 2: Inspect Nodes and Topics with CLI Tools
+### 2. Inspect Topics (`list`, `info`, `echo`, `hz`)
 
 Open **Terminal 3** (folder: `~/ros2-humble-pubsub/ros2_ws`) and source both setup scripts:
 
@@ -50,16 +49,14 @@ source /opt/ros/humble/setup.bash
 source install/setup.bash
 ```
 
-### 1. List Active Topics (`ros2 topic list`)
-
-Run in **Terminal 3**:
+List active topics and their types in **Terminal 3**:
 
 ```bash
 ros2 topic list
 ros2 topic list -t
 ```
 
-**Expected Output:**
+Expected output:
 
 ```text
 /greetings
@@ -67,24 +64,22 @@ ros2 topic list -t
 /rosout
 ```
 
-And with `-t` (shows each topic's message type):
-
 ```text
 /greetings [std_msgs/msg/String]
 /parameter_events [rcl_interfaces/msg/ParameterEvent]
 /rosout [rcl_interfaces/msg/Log]
 ```
 
-### 2. Inspect Topic Connections (`ros2 topic info`)
-
-Run in **Terminal 3**:
+Inspect `/greetings` connections and publish rate in **Terminal 3**:
 
 ```bash
 ros2 topic info /greetings
-ros2 topic info /greetings --verbose
+ros2 topic hz /greetings
 ```
 
-**Expected Output:**
+![Terminal 3 showing ros2 topic info /greetings and ros2 topic hz /greetings reporting 2.000 Hz](images/topic_info_hz.png)
+
+Expected output:
 
 ```text
 Type: std_msgs/msg/String
@@ -92,7 +87,34 @@ Publisher count: 1
 Subscription count: 1
 ```
 
-And with `--verbose` (shows the node names and QoS settings):
+```text
+average rate: 2.000
+	min: 0.500s max: 0.500s std dev: 0.00006s window: 3
+```
+
+Press `Ctrl+C` in **Terminal 3** to stop `ros2 topic hz`, then watch live messages with `ros2 topic echo` (and press `Ctrl+C` again to stop):
+
+```bash
+ros2 topic echo /greetings
+```
+
+```text
+data: 'Hello ROS 2: 15'
+---
+data: 'Hello ROS 2: 16'
+---
+data: 'Hello ROS 2: 17'
+---
+```
+
+<details>
+<summary>Show verbose topic QoS details (<code>ros2 topic info /greetings --verbose</code>)</summary>
+
+Run in **Terminal 3**:
+
+```bash
+ros2 topic info /greetings --verbose
+```
 
 ```text
 Type: std_msgs/msg/String
@@ -130,61 +152,23 @@ QoS profile:
   Liveliness lease duration: Infinite
 ```
 
-### 3. Print Live Messages (`ros2 topic echo`)
+</details>
 
-Run in **Terminal 3**:
+### 3. Inspect Nodes (`ros2 node list` and `info`)
 
-```bash
-ros2 topic echo /greetings
-```
-
-**Expected Output:**
-
-```text
-data: 'Hello ROS 2: 15'
----
-data: 'Hello ROS 2: 16'
----
-data: 'Hello ROS 2: 17'
----
-```
-
-Press `Ctrl+C` in **Terminal 3** when you want to stop watching the stream.
-
-### 4. Measure Publish Rate (`ros2 topic hz`)
-
-Run in **Terminal 3**:
-
-```bash
-ros2 topic hz /greetings
-```
-
-**Expected Output:**
-
-```text
-average rate: 2.000
-	min: 0.500s max: 0.500s std dev: 0.00006s window: 3
-```
-
-Because `publisher_node` uses a `0.5` second timer, the measured rate is `2.000` Hz (2 messages per second). Press `Ctrl+C` in **Terminal 3** to stop `ros2 topic hz`.
-
-### 5. Inspect Running Nodes (`ros2 node list` and `ros2 node info`)
-
-Run in **Terminal 3**:
+Run in **Terminal 3** (folder: `~/ros2-humble-pubsub/ros2_ws`, sourced: `/opt/ros/humble/setup.bash` and `install/setup.bash`):
 
 ```bash
 ros2 node list
 ros2 node info /publisher_node
 ```
 
-**Expected Output:**
+Expected output:
 
 ```text
 /publisher_node
 /subscriber_node
 ```
-
-And from `ros2 node info /publisher_node`:
 
 ```text
 /publisher_node
@@ -198,23 +182,17 @@ And from `ros2 node info /publisher_node`:
     ...
 ```
 
----
+### 4. Visualize the Graph with `rqt_graph`
 
-## Step 3: Visualize the Graph with `rqt_graph`
-
-If you are on an Ubuntu 22.04 desktop session with a graphical display, run `rqt_graph` in **Terminal 3** (folder: `~/ros2-humble-pubsub/ros2_ws`, sourced: `/opt/ros/humble/setup.bash`):
+On an Ubuntu 22.04 desktop session with a graphical display, run `rqt_graph` in **Terminal 3** (folder: `~/ros2-humble-pubsub/ros2_ws`, sourced: `/opt/ros/humble/setup.bash`):
 
 ```bash
 rqt_graph
 ```
 
-In the `rqt_graph` window:
+![rqt_graph window displaying /publisher_node connected via /greetings to /subscriber_node](images/rqt_graph.png)
 
-- Set the top-left dropdown to **Nodes/Topics (all)** if it only shows nodes.
-- You will see an oval for `/publisher_node`, an arrow pointing through `/greetings`, and an oval for `/subscriber_node`.
-- Click the circular refresh icon in the top-left if a newly started node does not appear yet.
-
-Close the `rqt_graph` window (or press `Ctrl+C` in Terminal 3) when finished.
+By default (`Nodes only`), `rqt_graph` draws `/publisher_node` and `/subscriber_node` as ovals linked by `/greetings`. Click the refresh icon if newly started nodes do not appear yet, then close `rqt_graph` when finished.
 
 ---
 
@@ -230,10 +208,10 @@ Close the `rqt_graph` window (or press `Ctrl+C` in Terminal 3) when finished.
 
 | Symptom | Cause | Fix |
 | :--- | :--- | :--- |
-| `WARNING: topic [/greetings] does not appear to be published yet` | `publisher_node` is not running, or you typed the wrong topic name. | Start `publisher_node` in Terminal 1 and verify the exact name with `ros2 topic list`. |
-| `rqt_graph` prints `could not connect to display` / `no Qt platform plugin could be initialized` | You are in a headless terminal or container without an X11/Wayland GUI display. | Run `rqt_graph` on your Ubuntu desktop session, or use `ros2 node list` and `ros2 topic info /greetings --verbose` in the terminal. |
-| `rqt_graph` shows an empty window | The nodes stopped, or `rqt_graph` needs a refresh. | Confirm both nodes are running in Terminals 1 and 2, then click the refresh button in `rqt_graph`. |
+| `WARNING: topic [/greetings] does not appear to be published yet` | `publisher_node` is not running, or the topic name has a typo. | Start `publisher_node` in Terminal 1 and verify with `ros2 topic list`. |
+| `rqt_graph` prints `could not connect to display` / `no Qt platform plugin` | Running in a headless terminal or container without X11/Wayland. | Run `rqt_graph` on a desktop session, or use `ros2 node list` and `ros2 topic info`. |
+| `rqt_graph` shows an empty canvas | Nodes exited or graph needs a refresh. | Confirm both nodes are running and click the circular refresh button. |
 
 ---
 
-**Next:** [Lesson 7: Start Both Nodes with a Launch File](07_launch_file.md)
+[Previous: Lesson 5 — Write the Subscriber Node](05_subscriber.md) | [Next: Lesson 7 — Start Both Nodes with a Launch File](07_launch_file.md)

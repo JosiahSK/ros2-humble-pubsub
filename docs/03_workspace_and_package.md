@@ -1,35 +1,51 @@
 # Lesson 3: Create the Workspace and Package
 
-**Goal:** Create a ROS 2 workspace (`ros2_ws`), generate a Python package named `pubsub_tutorial`, inspect its files, and build it with `colcon`.
+## Goal
 
-**Prerequisite:** [Lesson 2: Core Publish-Subscribe Concepts](02_concepts.md)
+Create a ROS 2 workspace (`ros2_ws`), generate the `pubsub_tutorial` Python package, inspect its files, and build it with `colcon`.
 
----
+## Before You Start
 
-## Key Terms
+- Complete [Lesson 2: Core Publish-Subscribe Concepts](02_concepts.md).
 
-- **Workspace:** A folder (commonly `ros2_ws`) where you write, build, and install your own ROS 2 packages.
-- **Source directory (`src/`):** The folder inside your workspace that holds your package source code.
-- **`colcon`:** The command-line tool that builds ROS 2 packages inside a workspace.
+Key terms used in this lesson:
+
+- **Workspace:** A folder (`ros2_ws`) where you store, build, and install your own ROS 2 packages.
+- **Source directory (`src/`):** The folder inside `ros2_ws` that holds package source files.
+- **`colcon`:** The command-line build tool used to compile and install ROS 2 packages.
 - **`ament_python`:** The ROS 2 package build type for pure Python packages.
-- **Overlay:** Your local workspace's `install/setup.bash` script. You source it on top of the ROS 2 underlay (`/opt/ros/humble/setup.bash`) so `ros2` finds your custom packages.
+- **Overlay:** Your workspace's `install/setup.bash` script, sourced on top of `/opt/ros/humble/setup.bash`.
+
+```mermaid
+flowchart TD
+    WS["ros2_ws/"] --> SRC["src/ (your code)"]
+    WS --> BUILD["build/ (generated)"]
+    WS --> INSTALL["install/ (runnable overlay)"]
+    WS --> LOG["log/ (build and test logs)"]
+    SRC --> PKG["pubsub_tutorial/"]
+    PKG --> PXML["package.xml"]
+    PKG --> SPY["setup.py and setup.cfg"]
+    PKG --> RES["resource/pubsub_tutorial"]
+    PKG --> MOD["pubsub_tutorial/__init__.py"]
+    PKG --> TDIR["test/"]
+```
 
 ---
 
-## Step 1: Create the Workspace Folder
+## Steps
 
-Open **Terminal 1** in your home directory (`~`). Create an empty project folder named `ros2-humble-pubsub` with `ros2_ws/src` inside it, then move into `src`:
+### 1. Create the Workspace Folder
+
+Run these commands in **Terminal 1** (folder: `~`):
 
 ```bash
 mkdir -p ~/ros2-humble-pubsub/ros2_ws/src
 cd ~/ros2-humble-pubsub/ros2_ws/src
 ```
 
----
+### 2. Generate the `pubsub_tutorial` Package
 
-## Step 2: Generate the `pubsub_tutorial` Package
-
-In **Terminal 1** (folder: `~/ros2-humble-pubsub/ros2_ws/src`), source ROS 2 Humble and run `ros2 pkg create`:
+Source ROS 2 Humble and run `ros2 pkg create` in **Terminal 1** (folder: `~/ros2-humble-pubsub/ros2_ws/src`):
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -42,9 +58,10 @@ ros2 pkg create pubsub_tutorial \
   --dependencies rclpy std_msgs
 ```
 
-> Put `pubsub_tutorial` before `--dependencies`. The `--dependencies` option accepts multiple names, so placing the package name after it causes an argument error.
+> [!NOTE]
+> Place `pubsub_tutorial` before `--dependencies`. Because `--dependencies` accepts multiple package names, putting `pubsub_tutorial` after it causes an argument error.
 
-### Expected Output
+Expected output:
 
 ```text
 going to create a new package
@@ -74,13 +91,13 @@ creating ./pubsub_tutorial/test/test_pep257.py
 
 *(Your home path will show your own Linux username instead of `user`.)*
 
----
+### 3. Inspect the Generated Files
 
-## Step 3: Inspect the Generated Package Files
+`ros2 pkg create` generates the package files below automatically. Keep all of them, including `test/` (which runs `pytest` copyright, `flake8` style, and `pep257` docstring checks during `colcon test`).
 
-`ros2 pkg create` created every file below automatically. Do not delete them.
+![Terminal 1 running tree -L 4 ros2_ws/src showing the pubsub_tutorial package layout](images/workspace_tree.png)
 
-### 1. `ros2_ws/src/pubsub_tutorial/package.xml`
+#### `ros2_ws/src/pubsub_tutorial/package.xml`
 
 ```xml
 <?xml version="1.0"?>
@@ -106,16 +123,19 @@ creating ./pubsub_tutorial/test/test_pep257.py
 </package>
 ```
 
-**Line-by-line explanation:**
+<details>
+<summary>Line-by-line explanation of <code>package.xml</code></summary>
 
-- Lines 1–3: Standard XML header and ROS 2 package format version (`3`).
-- Lines 4–8: Package metadata (`name`, `version`, `description`, `maintainer`, and `license`).
-- `<depend>rclpy</depend>`: Declares the ROS 2 Python client library (`rclpy`) used to write Python nodes.
-- `<depend>std_msgs</depend>`: Declares the standard message package (`String`, `Int32`, and others).
-- `<test_depend>...</test_depend>`: Lists tools used when running automated code-style tests (`colcon test`).
-- `<export><build_type>ament_python</build_type></export>`: Tells `colcon` to build this package with Python `setuptools` instead of CMake.
+- Lines 1–3: XML header and ROS 2 package format `3` schema declaration.
+- Lines 4–8: Package name, version, description, maintainer, and MIT license.
+- `<depend>rclpy</depend>`: Declares the ROS 2 Python client library.
+- `<depend>std_msgs</depend>`: Declares standard message types (`String`, `Int32`).
+- `<test_depend>...</test_depend>`: Lists tools used by `colcon test`.
+- `<export><build_type>ament_python</build_type></export>`: Tells `colcon` to build this package with Python `setuptools`.
 
-### 2. `ros2_ws/src/pubsub_tutorial/setup.py`
+</details>
+
+#### `ros2_ws/src/pubsub_tutorial/setup.py`
 
 ```python
 from setuptools import find_packages, setup
@@ -149,18 +169,19 @@ setup(
 )
 ```
 
-**Line-by-line explanation:**
+<details>
+<summary>Line-by-line explanation of <code>setup.py</code></summary>
 
 - `from setuptools import find_packages, setup`: Imports Python packaging functions.
-- `package_name = 'pubsub_tutorial'`: Stores the package name once so it can be reused below.
-- `packages=find_packages(exclude=['test'])`: Finds Python module folders (such as `pubsub_tutorial/`) while ignoring `test/`.
-- `data_files=[...]`: Copies non-Python files (`resource/pubsub_tutorial` and `package.xml`) into the `install/` directory so ROS 2 can discover the package.
-- `install_requires=['setuptools']` and `zip_safe=True`: Standard Python packaging options required by `setuptools`.
-- `maintainer`, `maintainer_email`, `description`, `license`: Should match the values in `package.xml`.
-- `extras_require={'test': ['pytest']}`: Declares `pytest` as an optional test dependency.
-- `entry_points={'console_scripts': []}`: Registers executable commands for `ros2 run`. We will populate this in Lessons 4 and 5.
+- `package_name = 'pubsub_tutorial'`: Stores the package name for reuse.
+- `packages=find_packages(exclude=['test'])`: Packages Python modules while excluding `test/`.
+- `data_files=[...]`: Installs `resource/pubsub_tutorial` and `package.xml` into `install/` so ROS 2 discovers the package.
+- `extras_require={'test': ['pytest']}`: Declares optional test dependency `pytest`.
+- `entry_points={'console_scripts': []}`: Registers node commands for `ros2 run` (populated in Lessons 4 and 5).
 
-### 3. `ros2_ws/src/pubsub_tutorial/setup.cfg`
+</details>
+
+#### `ros2_ws/src/pubsub_tutorial/setup.cfg`
 
 ```ini
 [develop]
@@ -169,30 +190,19 @@ script_dir=$base/lib/pubsub_tutorial
 install_scripts=$base/lib/pubsub_tutorial
 ```
 
-**Line-by-line explanation:**
+<details>
+<summary>Line-by-line explanation of <code>setup.cfg</code> and empty marker files</summary>
 
-- `[develop]` and `script_dir`: Tells `setuptools` where to put scripts during editable/development installs.
-- `[install]` and `install_scripts`: Tells `setuptools` to install node executables inside `lib/pubsub_tutorial` so `ros2 run` can find them.
+- `[develop]` and `script_dir`: Places scripts in `lib/pubsub_tutorial` during editable builds.
+- `[install]` and `install_scripts`: Installs node executables into `lib/pubsub_tutorial` for `ros2 run`.
+- `resource/pubsub_tutorial`: Empty 0-byte marker file used by ROS 2's `ament_index`.
+- `pubsub_tutorial/__init__.py`: Empty 0-byte file marking `pubsub_tutorial/` as an importable Python package.
 
-### 4. `ros2_ws/src/pubsub_tutorial/resource/pubsub_tutorial`
+</details>
 
-This file is completely empty (0 bytes). ROS 2's package index (`ament_index`) checks for this marker file in `share/ament_index/resource_index/packages/` to confirm `pubsub_tutorial` exists.
+### 4. Build the Workspace
 
-### 5. `ros2_ws/src/pubsub_tutorial/pubsub_tutorial/__init__.py`
-
-This file is completely empty (0 bytes). It tells Python that the inner `pubsub_tutorial/` folder is an importable Python package.
-
-### 6. `ros2_ws/src/pubsub_tutorial/test/`
-
-`ros2 pkg create` also generates `test/test_copyright.py`, `test/test_flake8.py`, and `test/test_pep257.py` (plus `LICENSE`). Keep these `test/` files: they run `pytest` checks for license headers (`ament_copyright`, skipped by default), Python formatting (`ament_flake8`), and docstrings (`ament_pep257`) when you run `colcon test`.
-
----
-
-## Step 4: Build the Workspace
-
-Always run `colcon build` from the workspace root (`ros2_ws`), **not** inside `src/`.
-
-In **Terminal 1** (folder: `~/ros2-humble-pubsub/ros2_ws`, sourced: `/opt/ros/humble/setup.bash`):
+Always run `colcon build` from `ros2_ws`, **not** inside `src/`. Run in **Terminal 1** (folder: `~/ros2-humble-pubsub/ros2_ws`, sourced: `/opt/ros/humble/setup.bash`):
 
 ```bash
 cd ~/ros2-humble-pubsub/ros2_ws
@@ -200,7 +210,7 @@ source /opt/ros/humble/setup.bash
 colcon build
 ```
 
-### Expected Output
+Expected build output:
 
 ```text
 Starting >>> pubsub_tutorial
@@ -209,13 +219,13 @@ Finished <<< pubsub_tutorial [0.71s]
 Summary: 1 package finished [0.90s]
 ```
 
-After building, `ros2_ws/` contains three new generated folders: `build/`, `install/`, and `log/`.
+After building, `ros2_ws/` contains `build/`, `install/`, and `log/`.
 
 ---
 
 ## Check It Worked
 
-In **Terminal 1** (folder: `~/ros2-humble-pubsub/ros2_ws`), source the underlay and your new workspace overlay, then verify ROS 2 detects `pubsub_tutorial` and the built-in linter tests pass:
+In **Terminal 1** (folder: `~/ros2-humble-pubsub/ros2_ws`), source both setup scripts, confirm ROS 2 detects `pubsub_tutorial`, and run the built-in tests:
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -224,13 +234,11 @@ ros2 pkg list | grep pubsub_tutorial
 colcon test && colcon test-result --verbose
 ```
 
-### Expected Output
+Expected output:
 
 ```text
 pubsub_tutorial
 ```
-
-And from `colcon test && colcon test-result --verbose`:
 
 ```text
 Starting >>> pubsub_tutorial
@@ -258,11 +266,11 @@ The `stderr` warning (`SelectableGroups dict interface is deprecated`) comes fro
 
 | Symptom | Cause | Fix |
 | :--- | :--- | :--- |
-| `ros2 pkg create: error: the following arguments are required: package_name` | `pubsub_tutorial` was placed right after `--dependencies`, so `--dependencies` consumed it. | Put `pubsub_tutorial` before `--dependencies` as shown in Step 2. |
-| `ros2 pkg list \| grep pubsub_tutorial` prints nothing | You did not source `install/setup.bash` after `colcon build`. | Run `source ~/ros2-humble-pubsub/ros2_ws/install/setup.bash`. |
-| `build/`, `install/`, and `log/` folders appeared inside `src/` | You ran `colcon build` from `ros2_ws/src` instead of `ros2_ws`. | Delete the `build/`, `install/`, and `log/` folders inside `src/`, `cd ~/ros2-humble-pubsub/ros2_ws`, and run `colcon build` again. |
-| `colcon: command not found` | `python3-colcon-common-extensions` is not installed. | Run `sudo apt update && sudo apt install -y python3-colcon-common-extensions`. |
+| `ros2 pkg create: error: the following arguments are required: package_name` | `pubsub_tutorial` was placed after `--dependencies`. | Put `pubsub_tutorial` before `--dependencies` as in Step 2. |
+| `ros2 pkg list \| grep pubsub_tutorial` prints nothing | `install/setup.bash` was not sourced after `colcon build`. | Run `source ~/ros2-humble-pubsub/ros2_ws/install/setup.bash`. |
+| `build/`, `install/`, and `log/` appeared inside `src/` | `colcon build` ran inside `ros2_ws/src`. | Delete `build/`, `install/`, and `log/` from `src/`, move to `ros2_ws`, and rebuild. |
+| `colcon: command not found` | `python3-colcon-common-extensions` is missing. | Run `sudo apt update && sudo apt install -y python3-colcon-common-extensions`. |
 
 ---
 
-**Next:** [Lesson 4: Write the Publisher Node](04_publisher.md)
+[Previous: Lesson 2 — Core Publish-Subscribe Concepts](02_concepts.md) | [Next: Lesson 4 — Write the Publisher Node](04_publisher.md)

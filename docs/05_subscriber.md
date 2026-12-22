@@ -1,23 +1,26 @@
 # Lesson 5: Write the Subscriber Node
 
-**Goal:** Write a Python subscriber node (`subscriber_node.py`) that listens to `/greetings`, logs every incoming message, and stops cleanly on `Ctrl+C`.
+## Goal
 
-**Prerequisite:** [Lesson 4: Write the Publisher Node](04_publisher.md)
+Write a Python subscriber node (`subscriber_node.py`) that listens to `/greetings`, logs every message, and exits cleanly on `Ctrl+C`.
 
----
+## Before You Start
 
-## Key Terms
+- Complete [Lesson 4: Write the Publisher Node](04_publisher.md).
+
+Key terms used in this lesson:
 
 - **`create_subscription`:** A `Node` method that subscribes to a topic and links incoming messages to a callback function.
-- **Callback function:** A Python function that ROS 2 invokes automatically whenever a new message arrives on the subscribed topic.
-- **Queue size:** The maximum number of incoming messages ROS 2 keeps buffered if your callback runs slower than messages arrive.
+- **Callback function:** A Python function ROS 2 runs automatically whenever a new message arrives.
+- **Queue size:** The maximum number of unread messages ROS 2 buffers if your callback falls behind.
 
 ---
 
-## Step 1: Create `subscriber_node.py`
+## Steps
 
-Create the file below at the full path:
-`~/ros2-humble-pubsub/ros2_ws/src/pubsub_tutorial/pubsub_tutorial/subscriber_node.py`
+### 1. Create `subscriber_node.py`
+
+Create the file below at `~/ros2-humble-pubsub/ros2_ws/src/pubsub_tutorial/pubsub_tutorial/subscriber_node.py`.
 
 ```python
 import rclpy
@@ -61,25 +64,22 @@ if __name__ == '__main__':
     main()
 ```
 
-### Line-by-Line Explanation
+<details>
+<summary>Line-by-line explanation of <code>subscriber_node.py</code></summary>
 
 - `import rclpy`, `ExternalShutdownException`, `Node`, `String`: Same core imports as `publisher_node.py`.
 - `class SubscriberNode(Node):`: Defines our subscriber node class.
 - `super().__init__('subscriber_node')`: Registers this node's ROS 2 name as `subscriber_node`.
-- `self.subscription = self.create_subscription(...)`: Subscribes to the topic. Assigning it to `self.subscription` keeps the subscription object alive in Python so garbage collection does not delete it.
-  - `String`: Message type. Must match the publisher's `String` type.
-  - `'greetings'`: Topic name. Must match the publisher's `'greetings'` topic.
-  - `self.listener_callback`: Function called every time a message arrives.
-  - `10`: Queue size (keeps up to 10 unread messages).
+- `self.subscription = self.create_subscription(...)`: Subscribes to `/greetings` using `String`, `self.listener_callback`, and queue size `10`. Keeping `self.subscription` prevents garbage collection.
 - `def listener_callback(self, msg):`: Receives each incoming `String` message as `msg`.
 - `self.get_logger().info(f'I heard: "{msg.data}"')`: Prints the text inside `msg.data` to the terminal.
-- `main(args=None)`: Initializes `rclpy`, spins the node, catches `KeyboardInterrupt` and `ExternalShutdownException`, destroys the node, and calls `rclpy.try_shutdown()` so `Ctrl+C` exits with no traceback.
+- `main(args=None)`: Initializes `rclpy`, spins the node, catches `KeyboardInterrupt` and `ExternalShutdownException`, destroys the node, and calls `rclpy.try_shutdown()`.
 
----
+</details>
 
-## Step 2: Register `subscriber_node` in `setup.py`
+### 2. Register `subscriber_node` in `setup.py`
 
-Open `~/ros2-humble-pubsub/ros2_ws/src/pubsub_tutorial/setup.py` and replace its contents with this complete file so `console_scripts` includes both `publisher_node` and `subscriber_node`:
+Replace `~/ros2-humble-pubsub/ros2_ws/src/pubsub_tutorial/setup.py` with the complete file below.
 
 ```python
 from setuptools import find_packages, setup
@@ -115,15 +115,16 @@ setup(
 )
 ```
 
-**What changed:**
+<details>
+<summary>What changed in <code>setup.py</code></summary>
 
-- `'subscriber_node = pubsub_tutorial.subscriber_node:main'`: Adds the `subscriber_node` executable command for `ros2 run`.
+- `'subscriber_node = pubsub_tutorial.subscriber_node:main'`: Adds the `subscriber_node` command for `ros2 run`.
 
----
+</details>
 
-## Step 3: Build and Run Both Nodes
+### 3. Build and Run Both Nodes
 
-In **Terminal 1** (folder: `~/ros2-humble-pubsub/ros2_ws`), source Humble, build `pubsub_tutorial`, source `install/setup.bash`, and start the publisher:
+Build, source, and start the publisher in **Terminal 1** (folder: `~/ros2-humble-pubsub/ros2_ws`, sourced: `/opt/ros/humble/setup.bash`):
 
 ```bash
 cd ~/ros2-humble-pubsub/ros2_ws
@@ -133,7 +134,7 @@ source install/setup.bash
 ros2 run pubsub_tutorial publisher_node
 ```
 
-In **Terminal 2** (folder: `~/ros2-humble-pubsub/ros2_ws`), source Humble and `install/setup.bash`, then start the subscriber:
+Source both setup scripts and start the subscriber in **Terminal 2** (folder: `~/ros2-humble-pubsub/ros2_ws`, sourced: `/opt/ros/humble/setup.bash` and `install/setup.bash`):
 
 ```bash
 cd ~/ros2-humble-pubsub/ros2_ws
@@ -142,9 +143,9 @@ source install/setup.bash
 ros2 run pubsub_tutorial subscriber_node
 ```
 
-### Expected Output
+![Two terminals side by side running publisher_node on the left and subscriber_node receiving messages on the right](images/pubsub_side_by_side.png)
 
-**Terminal 1 (`publisher_node`):**
+Expected output in **Terminal 1 (`publisher_node`)**:
 
 ```text
 [INFO] [1797914269.045588591] [publisher_node]: Publishing: "Hello ROS 2: 0"
@@ -153,7 +154,7 @@ ros2 run pubsub_tutorial subscriber_node
 [INFO] [1797914270.528087988] [publisher_node]: Publishing: "Hello ROS 2: 3"
 ```
 
-**Terminal 2 (`subscriber_node`):**
+Expected output in **Terminal 2 (`subscriber_node`)**:
 
 ```text
 [INFO] [1797914269.045588531] [subscriber_node]: I heard: "Hello ROS 2: 0"
@@ -162,15 +163,15 @@ ros2 run pubsub_tutorial subscriber_node
 [INFO] [1797914270.528553958] [subscriber_node]: I heard: "Hello ROS 2: 3"
 ```
 
-*(If `publisher_node` was already running before you started `subscriber_node`, Terminal 2's count starts from whatever number the publisher sends next.)*
+*(If `publisher_node` started first, Terminal 2 starts at whichever counter value is published next.)*
 
 ---
 
 ## Check It Worked
 
-1. Confirm Terminal 2 prints `I heard: "Hello ROS 2: ..."` every 0.5 seconds.
+1. Confirm **Terminal 2** logs `I heard: "Hello ROS 2: ..."` every 0.5 seconds.
 2. Press `Ctrl+C` in **Terminal 2**, then press `Ctrl+C` in **Terminal 1**.
-3. Confirm both terminals print `^C` and return to your shell prompt cleanly with no Python traceback.
+3. Confirm both terminals exit cleanly with no Python traceback.
 
 ---
 
@@ -178,10 +179,10 @@ ros2 run pubsub_tutorial subscriber_node
 
 | Symptom | Cause | Fix |
 | :--- | :--- | :--- |
-| `No executable found` when running `subscriber_node` | `subscriber_node` is missing from `setup.py` or `colcon build` was not re-run. | Verify `setup.py` matches Step 2, run `colcon build --packages-select pubsub_tutorial`, and source `install/setup.bash`. |
-| `subscriber_node` starts and waits silently | `publisher_node` is not running, or the topic name / message type does not match. | Start `publisher_node` in Terminal 1 and verify both nodes use `String` and `'greetings'`. |
-| `ROS_DOMAIN_ID` mismatch between terminals | One terminal exported a different `ROS_DOMAIN_ID`. | Run `echo "$ROS_DOMAIN_ID"` in both terminals and make sure they match (or unset it with `unset ROS_DOMAIN_ID`). |
+| `No executable found` for `subscriber_node` | `subscriber_node` is missing from `setup.py` or `colcon build` was not re-run. | Check `setup.py`, run `colcon build --packages-select pubsub_tutorial`, and source `install/setup.bash`. |
+| `subscriber_node` starts and prints nothing | `publisher_node` is not running, or topic name / message type differs. | Start `publisher_node` in Terminal 1 and verify both nodes use `String` and `'greetings'`. |
+| `ROS_DOMAIN_ID` mismatch between terminals | One terminal exported a different `ROS_DOMAIN_ID`. | Check `echo "$ROS_DOMAIN_ID"` in both terminals and match them. See [Lesson 9](09_domain_id.md). |
 
 ---
 
-**Next:** [Lesson 6: Run and Inspect Live Topics](06_run_and_inspect.md)
+[Previous: Lesson 4 — Write the Publisher Node](04_publisher.md) | [Next: Lesson 6 — Run and Inspect Live Topics](06_run_and_inspect.md)

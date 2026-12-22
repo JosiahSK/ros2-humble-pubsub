@@ -1,46 +1,102 @@
 # ROS 2 Humble Publisher and Subscriber Tutorial (Python)
 
-Learn how ROS 2 Humble nodes talk to each other using Python publishers and subscribers on Ubuntu 22.04.
+Build, run, inspect, launch, and isolate Python publishers and subscribers in ROS 2 Humble on Ubuntu 22.04.
 
-## What You Will Build
+![Two terminals side by side showing publisher_node sending "Hello ROS 2" messages on the left and subscriber_node receiving them on the right](docs/images/pubsub_side_by_side.png)
 
-By the end of these lessons, you will build a complete ROS 2 Python package named `pubsub_tutorial` from an empty folder. It includes:
-
-- **A publisher node** (`publisher_node`) that sends a text message every 0.5 seconds on a topic.
-- **A subscriber node** (`subscriber_node`) that listens to that topic and prints every message it receives.
-- **A launch file** (`pubsub.launch.py`) that starts both nodes with a single command and exits cleanly on `Ctrl+C`.
-
-This tutorial teaches **only** publishers and subscribers in ROS 2 Humble with Python. It does not cover services, actions, parameters, or C++.
+> [!NOTE]
+> This tutorial teaches **only** publishers and subscribers in ROS 2 Humble with Python. No prior ROS experience is required.
 
 ## Requirements
 
-- **Operating System:** Ubuntu 22.04 (Jammy Jellyfish)
-- **ROS 2 Version:** ROS 2 Humble Hawksbill (you will install it in Lesson 1)
-- **Skills:** Basic Python (functions, classes, imports) and basic Linux terminal commands (`cd`, `mkdir`, `ls`)
-- **Prior ROS Experience:** None required
+| Requirement | Version / Detail | Notes |
+| :--- | :--- | :--- |
+| Operating System | Ubuntu 22.04 (Jammy Jellyfish) | Desktop install or container |
+| ROS 2 Distribution | ROS 2 Humble Hawksbill | Installed in [Lesson 1](docs/01_setup.md) |
+| Language | Python 3.10 | Basic functions, classes, and imports |
+| Terminal Skills | Bash | Basic commands (`cd`, `mkdir`, `ls`) |
+| Prior ROS Experience | None | Starts from an empty folder |
 
-## Lesson Order
+## Lessons
 
-Follow the lessons in order from start to finish:
+Follow the lessons in order to build the package from scratch:
 
-1. [Lesson 1: Install and Verify ROS 2 Humble](docs/01_setup.md) — Install ROS 2 Humble, configure your terminal, and test with `talker` and `listener`.
-2. [Lesson 2: Core Publish-Subscribe Concepts](docs/02_concepts.md) — Learn what a node, topic, message, publisher, and subscriber are.
-3. [Lesson 3: Create the Workspace and Package](docs/03_workspace_and_package.md) — Set up `ros2_ws`, create the `pubsub_tutorial` Python package, and build it with `colcon`.
-4. [Lesson 4: Write the Publisher Node](docs/04_publisher.md) — Write, build, and run your first Python publisher node.
-5. [Lesson 5: Write the Subscriber Node](docs/05_subscriber.md) — Write, build, and run a Python subscriber node that listens to your publisher.
-6. [Lesson 6: Run and Inspect Live Topics](docs/06_run_and_inspect.md) — Run both nodes across two terminals and inspect them with `ros2 topic` tools and `rqt_graph`.
-7. [Lesson 7: Start Both Nodes with a Launch File](docs/07_launch_file.md) — Write and install `pubsub.launch.py` to start both nodes together.
-8. [Lesson 8: Hands-On Exercises and Solutions](docs/08_exercises.md) — Change the publish rate, topic name, and message type, with full solutions.
-9. [Lesson 9: Isolate Nodes with `ROS_DOMAIN_ID`](docs/09_domain_id.md) — Separate teams on a shared network using `ROS_DOMAIN_ID` and `ROS_LOCALHOST_ONLY`.
-- [Troubleshooting Guide](docs/troubleshooting.md) — Common errors and exact fixes if you get stuck at any step.
+| Lesson | What You Learn | Approx. Time |
+| :--- | :--- | :--- |
+| [1. Install and Verify ROS 2 Humble](docs/01_setup.md) | Configure locale, install Humble and `colcon`, and test `talker` and `listener`. | ~15 min |
+| [2. Core Publish-Subscribe Concepts](docs/02_concepts.md) | Learn what a node, topic, message, publisher, and subscriber are. | ~10 min |
+| [3. Create the Workspace and Package](docs/03_workspace_and_package.md) | Create `ros2_ws`, generate `pubsub_tutorial`, and build with `colcon`. | ~10 min |
+| [4. Write the Publisher Node](docs/04_publisher.md) | Write, register, build, and run `publisher_node.py` with clean `Ctrl+C` exit. | ~15 min |
+| [5. Write the Subscriber Node](docs/05_subscriber.md) | Write `subscriber_node.py` and receive messages from `publisher_node`. | ~10 min |
+| [6. Run and Inspect Live Topics](docs/06_run_and_inspect.md) | Inspect topics, rates, and nodes with CLI tools and `rqt_graph`. | ~10 min |
+| [7. Start Both Nodes with a Launch File](docs/07_launch_file.md) | Write and install `pubsub.launch.py` to start both nodes with one command. | ~10 min |
+| [8. Hands-On Exercises and Solutions](docs/08_exercises.md) | Change the publish rate, topic name, and message type (`Int32`). | ~20 min |
+| [9. Isolate Nodes with `ROS_DOMAIN_ID`](docs/09_domain_id.md) | Separate teams on a shared network using `ROS_DOMAIN_ID` and `ROS_LOCALHOST_ONLY`. | ~10 min |
+| [Troubleshooting Guide](docs/troubleshooting.md) | Fix setup, build, launch, `Ctrl+C`, and inspection errors. | Reference |
 
-## Repository Layout
+## Quick Start
 
-- `docs/` — Step-by-step lessons and troubleshooting guide.
-- `ros2_ws/src/pubsub_tutorial/` — The finished ROS 2 package matching the end of [Lesson 7](docs/07_launch_file.md).
+If ROS 2 Humble and `colcon` are already installed, clone the finished repo into `~/pubsub-finished` and run it in **Terminal 1** (folder: `~`):
 
-You do **not** need to copy code from `ros2_ws/` to complete the tutorial. Every lesson gives the full contents of every file you need to create or edit from scratch.
+```bash
+git clone https://github.com/JosiahSK/ros2-humble-pubsub.git ~/pubsub-finished
+cd ~/pubsub-finished/ros2_ws
+source /opt/ros/humble/setup.bash
+colcon build
+source install/setup.bash
+ros2 launch pubsub_tutorial pubsub.launch.py
+```
+
+Press `Ctrl+C` to stop both nodes cleanly. If you tried Quick Start first, open a new terminal before starting [Lesson 1](docs/01_setup.md) so the `~/pubsub-finished` overlay is not sourced.
+
+You do **not** need to copy anything from `ros2_ws/` to follow the lessons—every lesson gives the complete contents of every file you create or edit.
+
+## Repository Tree
+
+```text
+ros2-humble-pubsub/
+├── .gitignore
+├── LICENSE
+├── README.md
+├── docs/
+│   ├── 01_setup.md
+│   ├── 02_concepts.md
+│   ├── 03_workspace_and_package.md
+│   ├── 04_publisher.md
+│   ├── 05_subscriber.md
+│   ├── 06_run_and_inspect.md
+│   ├── 07_launch_file.md
+│   ├── 08_exercises.md
+│   ├── 09_domain_id.md
+│   ├── troubleshooting.md
+│   └── images/
+│       ├── colcon_build.png
+│       ├── launch_output.png
+│       ├── pubsub_side_by_side.png
+│       ├── rqt_graph.png
+│       ├── topic_info_hz.png
+│       └── workspace_tree.png
+└── ros2_ws/
+    └── src/
+        └── pubsub_tutorial/
+            ├── LICENSE
+            ├── launch/
+            │   └── pubsub.launch.py
+            ├── pubsub_tutorial/
+            │   ├── __init__.py
+            │   ├── publisher_node.py
+            │   └── subscriber_node.py
+            ├── resource/
+            │   └── pubsub_tutorial
+            ├── test/
+            │   ├── test_copyright.py
+            │   ├── test_flake8.py
+            │   └── test_pep257.py
+            ├── package.xml
+            ├── setup.cfg
+            └── setup.py
+```
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE).
+Licensed under the MIT License. See [LICENSE](LICENSE).
