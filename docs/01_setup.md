@@ -65,7 +65,7 @@ LC_ALL=en_US.UTF-8
 Run these commands in **Terminal 1** from `~`:
 
 ```bash
-sudo apt install -y software-properties-common
+sudo apt update && sudo apt install -y software-properties-common
 sudo add-apt-repository -y universe
 ```
 
@@ -95,12 +95,12 @@ This creates `/etc/apt/sources.list.d/ros2.list` with the ROS 2 package reposito
 
 ## Step 4: Install ROS 2 Humble and `colcon`
 
-Refresh your APT package list, then install `ros-humble-desktop` (ROS 2 Humble libraries, CLI tools, and GUI tools) and `python3-colcon-common-extensions` (the build tool used in later lessons).
+Refresh your APT package list, upgrade existing packages, then install `ros-humble-desktop` (ROS 2 Humble libraries, CLI tools, and GUI tools) and `python3-colcon-common-extensions` (the build tool used in later lessons).
 
 Run these commands in **Terminal 1** from `~`:
 
 ```bash
-sudo apt update
+sudo apt update && sudo apt upgrade -y
 sudo apt install -y ros-humble-desktop python3-colcon-common-extensions
 ```
 

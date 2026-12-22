@@ -13,7 +13,7 @@
 - **DDS (Data Distribution Service):** The networking layer ROS 2 uses underneath to discover nodes and deliver topic messages.
 - **Multicast:** A network broadcast method DDS uses to announce nodes to every computer on the same local network.
 - **`ROS_DOMAIN_ID`:** An environment variable integer (`0` to `101` in ROS 2 Humble) that puts DDS discovery and messages onto separate UDP ports.
-- **ROS 2 daemon:** A background helper process started by `ros2` CLI commands (`ros2 node`, `ros2 topic`) that caches active nodes and topics.
+- **ROS 2 daemon:** A background helper process started by `ros2` CLI commands (`ros2 node`, `ros2 topic`) that caches active nodes and topics. ROS 2 runs one separate daemon per `ROS_DOMAIN_ID` on localhost port `11511 + ROS_DOMAIN_ID`.
 - **`ROS_LOCALHOST_ONLY`:** An environment variable (`1`) that keeps all ROS 2 discovery and messages inside your own computer (`localhost`).
 
 ---
@@ -74,34 +74,34 @@ Every node or `ros2` command started later in that same terminal uses domain `1`
 
 ### Change to a Different ID
 
-**Important rule:** Publisher and subscriber terminals must use the exact same `ROS_DOMAIN_ID`. Whenever you change `ROS_DOMAIN_ID` in a terminal:
+**Important rules:**
+- Publisher and subscriber terminals must use the exact same `ROS_DOMAIN_ID`.
+- Press `Ctrl+C` to stop any running nodes before changing `ROS_DOMAIN_ID` (nodes read `ROS_DOMAIN_ID` only when they start), then export the new ID and restart your nodes.
+- Each `ROS_DOMAIN_ID` runs its own separate `ros2` CLI daemon on localhost port `11511 + ROS_DOMAIN_ID` (for example, `11512` for domain `1` and `11513` for domain `2`). Because the new ID uses a different daemon, you do **not** inherit cached topics from the previous domain.
+- Running `ros2 daemon stop` *after* changing `ROS_DOMAIN_ID` only checks or stops the daemon for the **new** ID (`11511 + new ID`), not the old one. Only run `ros2 daemon stop` while the **target** `ROS_DOMAIN_ID` is active if you want to shut down that domain's daemon or refresh stale CLI output inside that same domain.
 
-1. Press `Ctrl+C` to stop any running nodes first (nodes read `ROS_DOMAIN_ID` only when they start).
-2. Export the new ID.
-3. Run `ros2 daemon stop` so the CLI background daemon clears cached topics from the old ID.
-
-Run in **Terminal 1** (folder: `~`, sourced: `/opt/ros/humble/setup.bash`):
+Verify how separate daemons behave in **Terminal 1** (folder: `~`, sourced: `/opt/ros/humble/setup.bash`):
 
 ```bash
-export ROS_DOMAIN_ID=2
 source /opt/ros/humble/setup.bash
-ros2 daemon stop
+ROS_DOMAIN_ID=1 ros2 daemon start
+ROS_DOMAIN_ID=1 ros2 daemon status
+ROS_DOMAIN_ID=2 ros2 daemon stop
+ROS_DOMAIN_ID=1 ros2 daemon status
+ROS_DOMAIN_ID=1 ros2 daemon stop
 ```
 
-### Expected Output (`ros2 daemon stop`)
-
-If a CLI command previously started the daemon:
+### Expected Output
 
 ```text
+The daemon has been started
+The daemon is running
+The daemon is not running
 The daemon is running
 The daemon has been stopped
 ```
 
-If the daemon was not running yet:
-
-```text
-The daemon is not running
-```
+Notice that `ROS_DOMAIN_ID=2 ros2 daemon stop` reported `The daemon is not running` for domain `2` while domain `1`'s daemon stayed running until `ROS_DOMAIN_ID=1 ros2 daemon stop` stopped it.
 
 ### Make `ROS_DOMAIN_ID` Permanent (`~/.bashrc`)
 
@@ -122,13 +122,13 @@ To remove it permanently later, delete the `export ROS_DOMAIN_ID=1` line from `~
 Run in **Terminal 1** (folder: `~`, sourced: `/opt/ros/humble/setup.bash`):
 
 ```bash
-unset ROS_DOMAIN_ID
 source /opt/ros/humble/setup.bash
 ros2 daemon stop
+unset ROS_DOMAIN_ID
 echo "ROS_DOMAIN_ID=$ROS_DOMAIN_ID"
 ```
 
-Restart any running nodes after unsetting it.
+Running `ros2 daemon stop` **before** `unset` stops the previous domain's daemon cleanly; running it after `unset` targets domain `0` (port `11511`). Restart any running nodes after unsetting `ROS_DOMAIN_ID`.
 
 ---
 
@@ -163,7 +163,7 @@ ros2 run pubsub_tutorial subscriber_node
 [INFO] [1797914917.120871197] [subscriber_node]: I heard: "Hello ROS 2: 1"
 ```
 
-Stop both nodes with `Ctrl+C`. (Run `unset ROS_LOCALHOST_ONLY` and `ros2 daemon stop` before continuing to the multi-team tests below.)
+Stop both nodes with `Ctrl+C`, then run `unset ROS_LOCALHOST_ONLY` in both terminals before continuing to the multi-team tests below.
 
 ---
 
@@ -196,7 +196,6 @@ cd ~/ros2-humble-pubsub/ros2_ws
 export ROS_DOMAIN_ID=1
 source /opt/ros/humble/setup.bash
 source install/setup.bash
-ros2 daemon stop
 ros2 topic info /greetings
 ```
 
@@ -263,7 +262,6 @@ cd ~/ros2-humble-pubsub/ros2_ws
 export ROS_DOMAIN_ID=2
 source /opt/ros/humble/setup.bash
 source install/setup.bash
-ros2 daemon stop
 ros2 node list
 ros2 topic info /greetings
 ```
@@ -368,10 +366,7 @@ cd ~/ros2-humble-pubsub/ros2_ws
 source /opt/ros/humble/setup.bash
 source install/setup.bash
 
-ROS_DOMAIN_ID=1 ros2 daemon stop
 ROS_DOMAIN_ID=1 ros2 topic info /greetings
-
-ROS_DOMAIN_ID=2 ros2 daemon stop
 ROS_DOMAIN_ID=2 ros2 topic info /greetings
 ```
 
@@ -391,8 +386,8 @@ Press `Ctrl+C` in **Terminals 1–4** to stop all four nodes cleanly.
 
 | Symptom | Cause | Fix |
 | :--- | :--- | :--- |
-| `publisher_node` runs, but `subscriber_node` prints nothing and `Publisher count` is `0` | `ROS_DOMAIN_ID` was set in one terminal (for example `1`) but not in the other terminal (still unset / `0`). | Run `echo "$ROS_DOMAIN_ID"` in every terminal, export the same ID in all of them, stop and restart the nodes, and run `ros2 daemon stop`. |
-| `ros2 topic list` or `ros2 node list` shows nodes from an old domain ID | You changed `ROS_DOMAIN_ID` without stopping the `ros2` CLI daemon. | Run `ros2 daemon stop` and re-run your inspection command. |
+| `publisher_node` runs, but `subscriber_node` prints nothing and `Publisher count` is `0` | `ROS_DOMAIN_ID` was set in one terminal (for example `1`) but not in the other terminal (still unset / `0`). | Run `echo "$ROS_DOMAIN_ID"` in every terminal, export the same ID in all of them, and stop and restart the nodes. |
+| `ros2 topic list` or `ros2 node list` briefly shows a recently stopped node on the **same** domain, or `ros2 daemon stop` after changing IDs prints `The daemon is not running` | Each `ROS_DOMAIN_ID` runs its own CLI daemon (`11511 + ROS_DOMAIN_ID`). Changing `ROS_DOMAIN_ID` switches to a different daemon rather than stopping the old one. | Run `ros2 daemon stop` while `ROS_DOMAIN_ID` is set to the domain whose daemon you want to stop or refresh. |
 | Changed `export ROS_DOMAIN_ID=...`, but running nodes still talk on the old domain | Running nodes read `ROS_DOMAIN_ID` only at startup. | Press `Ctrl+C` to stop the nodes, confirm `echo "$ROS_DOMAIN_ID"`, and start them again. |
 | Nodes fail to start or behave inconsistently with a huge domain ID (like `250`) | Domain IDs above `101` collide with Linux ephemeral UDP ports in ROS 2 Humble. | Pick a number from `1` to `101`. |
 

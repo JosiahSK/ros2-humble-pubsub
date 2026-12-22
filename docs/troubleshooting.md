@@ -146,7 +146,7 @@ ros2 topic info /greetings --verbose
 
 and `ros2 topic info /greetings --verbose` lists both `Endpoint type: PUBLISHER` and `Endpoint type: SUBSCRIPTION` with identical `Topic type`.
 
-**Fix:** Ensure `echo "$ROS_DOMAIN_ID"` matches in every terminal, verify both nodes use the same topic name and message type, rebuild if you edited code, and keep both nodes running. After changing `ROS_DOMAIN_ID`, restart your nodes and run `ros2 daemon stop`. See [Lesson 9: Isolate Nodes with `ROS_DOMAIN_ID`](09_domain_id.md) for setting, checking, and testing domain IDs.
+**Fix:** Ensure `echo "$ROS_DOMAIN_ID"` matches in every terminal, verify both nodes use the same topic name and message type, rebuild if you edited code, and keep both nodes running. After changing `ROS_DOMAIN_ID`, restart your nodes (each `ROS_DOMAIN_ID` uses its own CLI daemon on port `11511 + ROS_DOMAIN_ID`; run `ros2 daemon stop` only to stop or refresh the daemon for the current domain). See [Lesson 9: Isolate Nodes with `ROS_DOMAIN_ID`](09_domain_id.md) for setting, checking, and testing domain IDs.
 
 ---
 

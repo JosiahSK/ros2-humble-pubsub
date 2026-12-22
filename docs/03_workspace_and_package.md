@@ -234,13 +234,23 @@ And from `colcon test && colcon test-result --verbose`:
 
 ```text
 Starting >>> pubsub_tutorial
-...
-Summary: 1 package finished [0.92s]
+Finished <<< pubsub_tutorial [0.63s]
+--- stderr: pubsub_tutorial
+
+=============================== warnings summary ===============================
+test/test_flake8.py::test_flake8
+test/test_flake8.py::test_flake8
+  Warning: SelectableGroups dict interface is deprecated. Use select.
+
+-- Docs: https://docs.pytest.org/en/stable/warnings.html
+---
+
+Summary: 1 package finished [0.85s]
   1 package had stderr output: pubsub_tutorial
 Summary: 3 tests, 0 errors, 0 failures, 1 skipped
 ```
 
-*(The 1 skipped test is the default `test_copyright` stub created by `ros2 pkg create`.)*
+The `stderr` warning (`SelectableGroups dict interface is deprecated`) comes from Humble's `flake8` plugin loader rather than your package, and the 1 skipped test is the default `test_copyright` stub from `ros2 pkg create`.
 
 ---
 
