@@ -18,8 +18,8 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='Workshop Author',
-    maintainer_email='workshop@ros2.dev',
+    maintainer='Josiah',
+    maintainer_email='josiah@example.com',
     description='ROS 2 Humble Python publisher and subscriber tutorial',
     license='MIT',
     extras_require={

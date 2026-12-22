@@ -168,7 +168,55 @@ and `ros2 topic info /greetings --verbose` lists both `Endpoint type: PUBLISHER`
 
 ---
 
-## 8. `rqt_graph` Fails to Open or Shows Nothing
+## 8. Intermittent `ros2 launch` Warning or Timeout on `Ctrl+C`
+
+**What it looks like:**
+
+Occasionally in ROS 2 Humble, pressing `Ctrl+C` during `ros2 launch pubsub_tutorial pubsub.launch.py` prints a Python `RuntimeWarning` from `launch_service.py` (even though both nodes still finish cleanly):
+
+```text
+^CTask was destroyed but it is pending!
+task: <Task pending name='Task-13' coro=<LaunchService._process_one_event() running at /opt/ros/humble/lib/python3.10/site-packages/launch/launch_service.py:228>>
+/opt/ros/humble/lib/python3.10/site-packages/launch/launch_service.py:339: RuntimeWarning: coroutine 'LaunchService._process_one_event' was never awaited
+  continue
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [publisher_node-1]: process has finished cleanly [pid 489]
+[INFO] [subscriber_node-2]: process has finished cleanly [pid 491]
+```
+
+*(You may also see a similar `RuntimeWarning` at `launch_service.py:229`: `next_event = await self.__context._event_queue.get()`.)*
+
+If `Ctrl+C` is pressed right as `ros2 launch` starts up, `launch` may ignore the first `Ctrl+C` and appear to stall instead of exiting immediately.
+
+**Cause:** An intermittent signal/asyncio timing race inside ROS 2 Humble's `ros2launch` (`launch_service.py`), not an issue in `publisher_node.py` or `subscriber_node.py`.
+
+**Fix & How to Check No Node Is Still Running:**
+
+1. If `ros2 launch` does not exit after the first `Ctrl+C`, press `Ctrl+C` a second time.
+2. Verify that neither node is still running in **Terminal 2** (any folder, sourced: `/opt/ros/humble/setup.bash`):
+
+```bash
+source /opt/ros/humble/setup.bash
+ros2 daemon stop
+ros2 node list
+ps -eo pid,args | grep -E "[p]ublisher_node|[s]ubscriber_node" || echo "(no matching processes)"
+```
+
+**Expected output when nothing is running:**
+
+```text
+The daemon has been stopped
+(no matching processes)
+```
+
+*(If `ros2 daemon stop` prints `The daemon is not running`, that is also normal. `ros2 node list` prints nothing when no nodes are active.)*
+
+3. If `ps` still lists a leftover PID for `publisher_node` or `subscriber_node`, stop it with `kill -INT <PID>` and re-run the `ps` check.
+
+---
+
+## 9. `rqt_graph` Fails to Open or Shows Nothing
 
 **Exact error in a headless terminal/container:**
 

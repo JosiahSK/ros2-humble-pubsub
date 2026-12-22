@@ -4,7 +4,7 @@
   <name>pubsub_tutorial</name>
   <version>0.0.0</version>
   <description>ROS 2 Humble Python publisher and subscriber tutorial</description>
-  <maintainer email="workshop@ros2.dev">Workshop Author</maintainer>
+  <maintainer email="josiah@example.com">Josiah</maintainer>
   <license>MIT</license>
 
   <depend>rclpy</depend>

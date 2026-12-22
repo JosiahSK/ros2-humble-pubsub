@@ -37,8 +37,8 @@ ros2 pkg create pubsub_tutorial \
   --build-type ament_python \
   --license MIT \
   --description "ROS 2 Humble Python publisher and subscriber tutorial" \
-  --maintainer-name "Workshop Author" \
-  --maintainer-email "workshop@ros2.dev" \
+  --maintainer-name "Josiah" \
+  --maintainer-email "josiah@example.com" \
   --dependencies rclpy std_msgs
 ```
 
@@ -53,7 +53,7 @@ destination directory: /home/user/ros2-humble-pubsub/ros2_ws/src
 package format: 3
 version: 0.0.0
 description: ROS 2 Humble Python publisher and subscriber tutorial
-maintainer: ['Workshop Author <workshop@ros2.dev>']
+maintainer: ['Josiah <josiah@example.com>']
 licenses: ['MIT']
 build type: ament_python
 dependencies: ['rclpy', 'std_msgs']
@@ -89,7 +89,7 @@ creating ./pubsub_tutorial/test/test_pep257.py
   <name>pubsub_tutorial</name>
   <version>0.0.0</version>
   <description>ROS 2 Humble Python publisher and subscriber tutorial</description>
-  <maintainer email="workshop@ros2.dev">Workshop Author</maintainer>
+  <maintainer email="josiah@example.com">Josiah</maintainer>
   <license>MIT</license>
 
   <depend>rclpy</depend>
@@ -133,8 +133,8 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='Workshop Author',
-    maintainer_email='workshop@ros2.dev',
+    maintainer='Josiah',
+    maintainer_email='josiah@example.com',
     description='ROS 2 Humble Python publisher and subscriber tutorial',
     license='MIT',
     extras_require={
