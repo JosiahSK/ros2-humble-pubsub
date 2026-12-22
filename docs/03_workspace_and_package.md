@@ -268,8 +268,56 @@ The `stderr` warning (`SelectableGroups dict interface is deprecated`) comes fro
 | :--- | :--- | :--- |
 | `ros2 pkg create: error: the following arguments are required: package_name` | `pubsub_tutorial` was placed after `--dependencies`. | Put `pubsub_tutorial` before `--dependencies` as in Step 2. |
 | `ros2 pkg list \| grep pubsub_tutorial` prints nothing | `install/setup.bash` was not sourced after `colcon build`. | Run `source ~/ros2-humble-pubsub/ros2_ws/install/setup.bash`. |
-| `build/`, `install/`, and `log/` appeared inside `src/` | `colcon build` ran inside `ros2_ws/src`. | Delete `build/`, `install/`, and `log/` from `src/`, move to `ros2_ws`, and rebuild. |
+| `build/`, `install/`, and `log/` appeared inside `src/` | `colcon build` ran inside `ros2_ws/src`. | Move or remove `build/`, `install/`, and `log/` from `src/`, move to `ros2_ws`, and rebuild. |
+| `error: can't copy 'resource/pubsub_tutorial'` | `package.xml` and `setup.py` are directly inside `src/`. | Run the `ls` check below and move stray files to a backup folder. |
 | `colcon: command not found` | `python3-colcon-common-extensions` is missing. | Run `sudo apt update && sudo apt install -y python3-colcon-common-extensions`. |
+
+### Fixing `error: can't copy 'resource/pubsub_tutorial'`
+
+If `package.xml` and `setup.py` sit directly inside `ros2_ws/src/` instead of `ros2_ws/src/pubsub_tutorial/`, `colcon build` fails with:
+
+```text
+--- stderr: pubsub_tutorial
+error: can't copy 'resource/pubsub_tutorial': doesn't exist or not a regular file
+---
+Failed   <<< pubsub_tutorial [0.66s, exited with code 1]
+```
+
+Check `src/` in **Terminal 1** (folder: `~/ros2-humble-pubsub/ros2_ws`):
+
+```bash
+ls -la src
+ls -la src/pubsub_tutorial
+```
+
+If `ls -la src` shows `package.xml` and `setup.py` directly inside `src/`, move them into a backup folder outside `ros2_ws` (do **not** delete them), verify `src/` holds only `pubsub_tutorial/`, and rebuild:
+
+```bash
+mkdir -p ~/ros2-humble-pubsub/backup_src_files
+mv src/package.xml src/setup.py ~/ros2-humble-pubsub/backup_src_files/
+ls -la src
+source /opt/ros/humble/setup.bash
+colcon build
+```
+
+*(If `src/pubsub_tutorial/` is missing `package.xml` or `setup.py`, copy them from `~/ros2-humble-pubsub/backup_src_files/` into `src/pubsub_tutorial/` or re-run Step 2 inside `src/`. Also move any stray `src/setup.cfg` or `src/LICENSE` directly in `src/` to the backup folder.)*
+
+The correct tree looks like this:
+
+```text
+ros2_ws/
+└── src/
+    └── pubsub_tutorial/
+        ├── LICENSE
+        ├── package.xml
+        ├── pubsub_tutorial/
+        │   └── __init__.py
+        ├── resource/
+        │   └── pubsub_tutorial
+        ├── setup.cfg
+        ├── setup.py
+        └── test/
+```
 
 ---
 

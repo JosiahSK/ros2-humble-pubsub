@@ -87,7 +87,56 @@ colcon build
 source install/setup.bash
 ```
 
-### 6. Subscriber Runs but Prints Nothing
+### 6. `error: can't copy 'resource/pubsub_tutorial'`
+
+**What it looks like:**
+
+```text
+--- stderr: pubsub_tutorial
+error: can't copy 'resource/pubsub_tutorial': doesn't exist or not a regular file
+---
+Failed   <<< pubsub_tutorial [0.66s, exited with code 1]
+```
+
+**Cause:** `package.xml` and `setup.py` were placed directly inside `ros2_ws/src/` instead of `ros2_ws/src/pubsub_tutorial/`.
+
+**Check with `ls`:** Run in **Terminal 1** (folder: `~/ros2-humble-pubsub/ros2_ws`):
+
+```bash
+ls -la src
+ls -la src/pubsub_tutorial
+```
+
+The correct tree has `package.xml`, `setup.py`, and `resource/pubsub_tutorial` inside `src/pubsub_tutorial/`, never directly in `src/`:
+
+```text
+ros2_ws/
+└── src/
+    └── pubsub_tutorial/
+        ├── LICENSE
+        ├── launch/
+        ├── package.xml
+        ├── pubsub_tutorial/
+        ├── resource/
+        │   └── pubsub_tutorial
+        ├── setup.cfg
+        ├── setup.py
+        └── test/
+```
+
+**Fix:** Move stray files directly in `src/` to a backup folder outside `ros2_ws` (do **not** delete them), confirm only `pubsub_tutorial/` remains in `src/`, and rebuild in **Terminal 1** (folder: `~/ros2-humble-pubsub/ros2_ws`):
+
+```bash
+mkdir -p ~/ros2-humble-pubsub/backup_src_files
+mv src/package.xml src/setup.py ~/ros2-humble-pubsub/backup_src_files/
+ls -la src
+source /opt/ros/humble/setup.bash
+colcon build
+```
+
+*(If `src/pubsub_tutorial/` is missing `package.xml` or `setup.py`, copy them from `~/ros2-humble-pubsub/backup_src_files/` into `src/pubsub_tutorial/`. Move any stray `src/setup.cfg` or `src/LICENSE` to the backup folder too.)*
+
+### 7. Subscriber Runs but Prints Nothing
 
 **Cause:** Publisher is not running, topic names or message types differ, or `ROS_DOMAIN_ID` does not match across terminals.
 
@@ -105,7 +154,7 @@ ros2 topic info /greetings --verbose
 
 Match `ROS_DOMAIN_ID`, topic name, and message type across all terminals, then restart your nodes (each `ROS_DOMAIN_ID` uses its own CLI daemon on port `11511 + ROS_DOMAIN_ID`; run `ros2 daemon stop` only to stop or refresh the daemon for the current domain). See [Lesson 9](09_domain_id.md).
 
-### 7. `Ctrl+C` Prints a Python Traceback (`RCLError` or `KeyboardInterrupt`)
+### 8. `Ctrl+C` Prints a Python Traceback (`RCLError` or `KeyboardInterrupt`)
 
 **Cause:** Calling `rclpy.shutdown()` unconditionally after `rclpy.spin()`, or not catching `KeyboardInterrupt` and `ExternalShutdownException`.
 
@@ -121,7 +170,7 @@ Match `ROS_DOMAIN_ID`, topic name, and message type across all terminals, then r
         rclpy.try_shutdown()
 ```
 
-### 8. Intermittent `ros2 launch` Warning or Timeout on `Ctrl+C`
+### 9. Intermittent `ros2 launch` Warning or Timeout on `Ctrl+C`
 
 **What it looks like:** Occasionally in Humble, pressing `Ctrl+C` on `ros2 launch` prints a `RuntimeWarning` from `launch_service.py` even though both nodes still finish cleanly (or ignores the first `Ctrl+C` if pressed right during startup):
 
@@ -156,7 +205,7 @@ The daemon has been stopped
 
 *(If `ps` still lists a leftover PID, stop it with `kill -INT <PID>` and re-run the `ps` check.)*
 
-### 9. `rqt_graph` Fails to Open or Shows Nothing
+### 10. `rqt_graph` Fails to Open or Shows Nothing
 
 **What it looks like (headless shell):**
 
