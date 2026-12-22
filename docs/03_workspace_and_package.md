@@ -274,7 +274,7 @@ The `stderr` warning (`SelectableGroups dict interface is deprecated`) comes fro
 
 ### Fixing `error: can't copy 'resource/pubsub_tutorial'`
 
-If `package.xml` and `setup.py` sit directly inside `ros2_ws/src/` instead of `ros2_ws/src/pubsub_tutorial/`, `colcon build` fails with:
+If `package.xml`, `setup.py`, and `setup.cfg` sit directly inside `ros2_ws/src/` (and `src/pubsub_tutorial/` is empty or missing package files), `colcon build` fails with:
 
 ```text
 --- stderr: pubsub_tutorial
@@ -283,24 +283,48 @@ error: can't copy 'resource/pubsub_tutorial': doesn't exist or not a regular fil
 Failed   <<< pubsub_tutorial [0.66s, exited with code 1]
 ```
 
-Check `src/` in **Terminal 1** (folder: `~/ros2-humble-pubsub/ros2_ws`):
+Check `src/` and `src/pubsub_tutorial/` in **Terminal 1** (folder: `~/ros2-humble-pubsub/ros2_ws`):
 
 ```bash
 ls -la src
 ls -la src/pubsub_tutorial
 ```
 
-If `ls -la src` shows `package.xml` and `setup.py` directly inside `src/`, move them into a backup folder outside `ros2_ws` (do **not** delete them), verify `src/` holds only `pubsub_tutorial/`, and rebuild:
+Move all of `src/` to a timestamped backup outside `ros2_ws` (delete no source files), remove `build`, `install`, and `log`, recreate `src`, and re-run `ros2 pkg create`:
 
 ```bash
-mkdir -p ~/ros2-humble-pubsub/backup_src_files
-mv src/package.xml src/setup.py ~/ros2-humble-pubsub/backup_src_files/
-ls -la src
+cd ~/ros2-humble-pubsub/ros2_ws
+mv src "../src_backup_$(date +%Y%m%d_%H%M%S)"
+rm -rf build install log
+mkdir -p src
+cd src
 source /opt/ros/humble/setup.bash
-colcon build
+ros2 pkg create pubsub_tutorial \
+  --build-type ament_python \
+  --license MIT \
+  --description "ROS 2 Humble Python publisher and subscriber tutorial" \
+  --maintainer-name "Josiah" \
+  --maintainer-email "josiah@example.com" \
+  --dependencies rclpy std_msgs
 ```
 
-*(If `src/pubsub_tutorial/` is missing `package.xml` or `setup.py`, copy them from `~/ros2-humble-pubsub/backup_src_files/` into `src/pubsub_tutorial/` or re-run Step 2 inside `src/`. Also move any stray `src/setup.cfg` or `src/LICENSE` directly in `src/` to the backup folder.)*
+If you had already written node or launch files inside the old `src/`, inspect your backup (`ls -R ~/ros2-humble-pubsub/src_backup_*`) and copy back only your own `.py` or `.launch.py` files (skip any you have not created yet):
+
+```bash
+cp ~/ros2-humble-pubsub/src_backup_<TIMESTAMP>/pubsub_tutorial/publisher_node.py ~/ros2-humble-pubsub/ros2_ws/src/pubsub_tutorial/pubsub_tutorial/
+cp ~/ros2-humble-pubsub/src_backup_<TIMESTAMP>/pubsub_tutorial/subscriber_node.py ~/ros2-humble-pubsub/ros2_ws/src/pubsub_tutorial/pubsub_tutorial/
+```
+
+*(If your backed-up files were inside `src_backup_<TIMESTAMP>/pubsub_tutorial/pubsub_tutorial/`, copy from that inner folder instead. Re-apply any `setup.py` or `package.xml` edits from Lessons 4, 5, or 7.)*
+
+Rebuild from `ros2_ws` in **Terminal 1**:
+
+```bash
+cd ~/ros2-humble-pubsub/ros2_ws
+source /opt/ros/humble/setup.bash
+colcon build
+source install/setup.bash
+```
 
 The correct tree looks like this:
 

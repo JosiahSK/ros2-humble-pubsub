@@ -261,7 +261,7 @@ source install/setup.bash
 ros2 run pubsub_tutorial subscriber_node
 ```
 
-![Side-by-side terminals showing Team 1 on ROS_DOMAIN_ID=1 receiving counter 7-12 and Team 2 on ROS_DOMAIN_ID=2 receiving counter 1-5](images/domain_isolation.png)
+![Stacked terminals showing Team 1 on ROS_DOMAIN_ID=1 above receiving counter 9-15 and Team 2 on ROS_DOMAIN_ID=2 below receiving counter 2-7](images/domain_isolation.png)
 
 *(Your timestamps and counter numbers will differ depending on when you start each node; the key is that Team 1 and Team 2 stay on separate counters.)*
 

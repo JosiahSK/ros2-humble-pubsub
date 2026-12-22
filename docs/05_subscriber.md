@@ -143,7 +143,7 @@ source install/setup.bash
 ros2 run pubsub_tutorial subscriber_node
 ```
 
-![Two terminals side by side running publisher_node on the left and subscriber_node receiving messages on the right](images/pubsub_side_by_side.png)
+![Two terminals stacked vertically showing publisher_node sending "Hello ROS 2" messages on top and subscriber_node receiving them below](images/pubsub_terminals.png)
 
 Expected output in **Terminal 1 (`publisher_node`)**:
 

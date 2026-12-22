@@ -2,7 +2,7 @@
 
 Build, run, inspect, launch, and isolate Python publishers and subscribers in ROS 2 Humble on Ubuntu 22.04.
 
-![Two terminals side by side showing publisher_node sending "Hello ROS 2" messages on the left and subscriber_node receiving them on the right](docs/images/pubsub_side_by_side.png)
+![Two terminals stacked vertically showing publisher_node sending "Hello ROS 2" messages on top and subscriber_node receiving them below](docs/images/pubsub_terminals.png)
 
 > [!NOTE]
 > This tutorial teaches **only** publishers and subscribers in ROS 2 Humble with Python. No prior ROS experience is required.
@@ -74,7 +74,7 @@ ros2-humble-pubsub/
 │       ├── domain_isolation.png
 │       ├── exercises_int32.png
 │       ├── launch_output.png
-│       ├── pubsub_side_by_side.png
+│       ├── pubsub_terminals.png
 │       ├── rqt_graph.png
 │       ├── topic_info_hz.png
 │       └── workspace_tree.png

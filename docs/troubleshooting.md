@@ -98,7 +98,7 @@ error: can't copy 'resource/pubsub_tutorial': doesn't exist or not a regular fil
 Failed   <<< pubsub_tutorial [0.66s, exited with code 1]
 ```
 
-**Cause:** `package.xml` and `setup.py` were placed directly inside `ros2_ws/src/` instead of `ros2_ws/src/pubsub_tutorial/`.
+**Cause:** `package.xml`, `setup.py`, and `setup.cfg` were placed directly inside `ros2_ws/src/` while `src/pubsub_tutorial/` is empty or missing package files.
 
 **Check with `ls`:** Run in **Terminal 1** (folder: `~/ros2-humble-pubsub/ros2_ws`):
 
@@ -107,7 +107,7 @@ ls -la src
 ls -la src/pubsub_tutorial
 ```
 
-The correct tree has `package.xml`, `setup.py`, and `resource/pubsub_tutorial` inside `src/pubsub_tutorial/`, never directly in `src/`:
+The correct tree has `package.xml`, `setup.py`, `setup.cfg`, and `resource/pubsub_tutorial` inside `src/pubsub_tutorial/`, never directly in `src/`:
 
 ```text
 ros2_ws/
@@ -124,17 +124,41 @@ ros2_ws/
         └── test/
 ```
 
-**Fix:** Move stray files directly in `src/` to a backup folder outside `ros2_ws` (do **not** delete them), confirm only `pubsub_tutorial/` remains in `src/`, and rebuild in **Terminal 1** (folder: `~/ros2-humble-pubsub/ros2_ws`):
+**Fix:** Move all of `src/` to a timestamped backup outside `ros2_ws` (delete no source files), remove `build`, `install`, and `log`, recreate `src`, and re-run `ros2 pkg create`:
 
 ```bash
-mkdir -p ~/ros2-humble-pubsub/backup_src_files
-mv src/package.xml src/setup.py ~/ros2-humble-pubsub/backup_src_files/
-ls -la src
+cd ~/ros2-humble-pubsub/ros2_ws
+mv src "../src_backup_$(date +%Y%m%d_%H%M%S)"
+rm -rf build install log
+mkdir -p src
+cd src
 source /opt/ros/humble/setup.bash
-colcon build
+ros2 pkg create pubsub_tutorial \
+  --build-type ament_python \
+  --license MIT \
+  --description "ROS 2 Humble Python publisher and subscriber tutorial" \
+  --maintainer-name "Josiah" \
+  --maintainer-email "josiah@example.com" \
+  --dependencies rclpy std_msgs
 ```
 
-*(If `src/pubsub_tutorial/` is missing `package.xml` or `setup.py`, copy them from `~/ros2-humble-pubsub/backup_src_files/` into `src/pubsub_tutorial/`. Move any stray `src/setup.cfg` or `src/LICENSE` to the backup folder too.)*
+If you already wrote node or launch files in the old `src/`, check your backup (`ls -R ~/ros2-humble-pubsub/src_backup_*`) and copy back your files (skip any you have not written yet):
+
+```bash
+cp ~/ros2-humble-pubsub/src_backup_<TIMESTAMP>/pubsub_tutorial/publisher_node.py ~/ros2-humble-pubsub/ros2_ws/src/pubsub_tutorial/pubsub_tutorial/
+cp ~/ros2-humble-pubsub/src_backup_<TIMESTAMP>/pubsub_tutorial/subscriber_node.py ~/ros2-humble-pubsub/ros2_ws/src/pubsub_tutorial/pubsub_tutorial/
+```
+
+*(If your files were inside `src_backup_<TIMESTAMP>/pubsub_tutorial/pubsub_tutorial/`, copy from that inner folder instead, and re-apply `setup.py` or `package.xml` edits from Lessons 4, 5, or 7.)*
+
+Rebuild from `ros2_ws` in **Terminal 1**:
+
+```bash
+cd ~/ros2-humble-pubsub/ros2_ws
+source /opt/ros/humble/setup.bash
+colcon build
+source install/setup.bash
+```
 
 ### 7. Subscriber Runs but Prints Nothing
 
